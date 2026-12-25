@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#FF9800"/> <!-- Orange when pressed -->
+            <corners android:radius="8dp"/>
+            <size android:width="10dp" android:height="5dp"/> <!-- Smaller size -->
+            <padding android:left="4dp" android:top="2dp" android:right="4dp" android:bottom="2dp"/> <!-- Reduced padding -->
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#4CAF50"/> <!-- Default Yellow -->
+            <corners android:radius="8dp"/>
+            <size android:width="10dp" android:height="5dp"/> <!-- Smaller size -->
+            <padding android:left="4dp" android:top="2dp" android:right="4dp" android:bottom="2dp"/> <!-- Reduced padding -->
+        </shape>
+    </item>
+</selector>

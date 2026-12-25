@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1095724045756",
+    "project_id": "kze-3133b",
+    "storage_bucket": "kze-3133b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1095724045756:android:d97593625f1850ffed47b9",
+        "android_client_info": {
+          "package_name": "kanhangad_gate.asim.pp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBH2WiuHisllv343zvNNP9_Znu75-Ul74s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

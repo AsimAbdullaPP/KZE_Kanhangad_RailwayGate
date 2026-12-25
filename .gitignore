@@ -1,0 +1,23 @@
+*.iml
+.gradle/
+**/build/
+/local.properties
+/.idea/
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.jks
+*.keystore
+keystore_details.txt
+testers.csv
+AD IDS.txt
+app/src/main/python/main feb 13.py
+app/src/main/python/main.py backup feb 8.txt
+app/src/main/python/main_backup.py
+app/src/main/python/main_backup_release1.py
+app/src/main/python/test.py

@@ -1,0 +1,43 @@
+<resources>
+    <string name="app_name">KZE</string>
+    <string name="navigation_drawer_open">Open navigation drawer</string>
+    <string name="navigation_drawer_close">Close navigation drawer</string>
+    <string name="nav_header_title">KZE Beta v0.0.1</string>
+    <string name="nav_header_subtitle">Developed by AsimPP</string>
+    <string name="nav_header_desc">Navigation header</string>
+    <string name="action_settings">Settings</string>
+
+    <string name="menu_home">KZE</string>
+    <string name="menu_gallery">Gallery</string>
+    <string name="menu_slideshow">Slideshow</string>
+    <string name="nav_open">Open Navigation Drawer</string>
+    <string name="nav_close">Close Navigation Drawer</string>
+    <string name="feedback_email">assim019.developer@gmail.com</string>
+
+
+    <string name="about_text">
+        &lt;h1&gt;KZE Beta v0.0.1 (Experimental)&lt;/h1&gt;
+        &lt;p&gt;&lt;strong&gt;Developed by Asim PP&lt;/strong&gt;&lt;/p&gt;
+        &lt;p&gt;This is a beta version, still experimental. Developed as a service for the community living near the railway gate, our app aims to provide timely and accurate information on gate status. Utilizing a common logic to predict when the railway gate will be closed, the app strives to be as precise as possible. However, given the complexities of real-world scenarios, occasional inaccuracies in predictions may occur. Also be noted, as of now, this app does not consider goods train and maintenance schedules.&lt;/p&gt;
+        &lt;p&gt;We highly value your feedback on any inconsistencies you notice, as well as any suggestions for additional features. Instead of solely relying on the predicted gate status, we encourage you to review the reason information and the last updated time of reason info (Status as of) provided in the table and make informed decisions. Thank you for being part of this journey to enhance the app and make it more reliable for everyone.&lt;/p&gt;
+
+    </string>
+
+    <string name="help_text">
+        &lt;h1&gt;Help&lt;/h1&gt;
+        &lt;p&gt;For feedback, please email. Please note that the app is experimental and currently in beta version.&lt;/p&gt;
+        &lt;h2&gt;Check Status&lt;/h2&gt;
+        &lt;ul&gt;
+        &lt;li&gt;&lt;strong&gt; Status button:&lt;/strong&gt; Clicking status button tries to identify the gate status. At the end, it enables a "SPOT" button which helps to spot the location of relevant trains.&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt; Spot button:&lt;/strong&gt; This will only be enabled after you check gate status atleast once. This helps to spot relevant trains and identify its location, arrival time etc. This also enables manual spotting of trains from 4 different sources.&lt;/li&gt;
+
+        &lt;h2&gt;How to interpret the result?&lt;/h2&gt;
+        &lt;ul&gt;
+        &lt;li&gt;&lt;strong&gt; Gate Status:&lt;/strong&gt; This indicates the current status of the railway gate. It is an intelligent prediction made by the app.&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt; Reason:&lt;/strong&gt; This explains why the app concluded the status of the gate. This reason is deduced from the information provided in the table.&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt; Status as of:&lt;/strong&gt; This is the time when the information (Reason info) used for the prediction was last updated. The train that determined the gate status is given in bracket.&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt; US:&lt;/strong&gt; "US" in the table indicates the upcoming station.&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt; Limitation:&lt;/strong&gt; Currently, the app does not consider goods trains and railway maintenance schedules. Also, it only considers maximum of 1 hour delay from a train.Furthermore, there may be situations where we cannot find information regarding a specific train (such as 56718). In such cases, manual spotting of the train is required by identifying it from the table. We highlight this situation under the title &quot;More details for your plan&quot;. &lt;/li&gt;
+        &lt;/ul&gt;
+    </string>
+</resources>
