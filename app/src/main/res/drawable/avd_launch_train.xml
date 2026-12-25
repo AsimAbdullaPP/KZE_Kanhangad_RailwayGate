@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:drawable="@drawable/vd_launch_train">
+    <target android:name="train_group">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="900"
+                android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:propertyName="translateX"
+                android:valueFrom="-115"
+                android:valueTo="160"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

@@ -5,40 +5,37 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/kze_bg"
     tools:context=".MainActivity">
 
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:theme="@style/Theme.KanhangadGate.AppBarOverlay">
+        android:background="@color/kze_primary"
+        android:theme="@style/Theme.KanhangadGate.AppBarOverlay"
+        app:elevation="2dp">
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="?attr/colorPrimary"
-            app:popupTheme="@style/Theme.KanhangadGate.PopupOverlay" />
+            android:background="@color/kze_primary"
+            app:popupTheme="@style/Theme.KanhangadGate.PopupOverlay"
+            app:subtitle="@string/toolbar_subtitle"
+            app:subtitleTextColor="#CCFFFFFF"
+            app:title="@string/app_name"
+            app:titleTextColor="@color/kze_on_primary" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
-    <!-- ViewSwitcher with proper layout behavior -->
     <ViewSwitcher
         android:id="@+id/viewSwitcher"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <include layout="@layout/content_main"/>  <!-- Default layout -->
-        <include layout="@layout/content_secondary"/>  <!-- Secondary layout -->
+        <include layout="@layout/content_main" />
+        <include layout="@layout/content_secondary" />
     </ViewSwitcher>
-
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fab"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_marginEnd="@dimen/fab_margin"
-        android:layout_marginBottom="16dp"
-        app:srcCompat="@android:drawable/ic_dialog_email" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

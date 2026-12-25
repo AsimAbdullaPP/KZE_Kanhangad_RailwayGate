@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path
+        android:fillColor="@color/kze_primary_container"
+        android:pathData="M48,6C24.8,6 6,24.8 6,48s18.8,42 42,42 42,-18.8 42,-42S71.2,6 48,6z" />
+    <path
+        android:fillColor="@color/kze_barrier_mast"
+        android:pathData="M24,38h8v36h-8z" />
+    <path
+        android:fillColor="@color/kze_barrier_base"
+        android:pathData="M18,72h60v5h-60z" />
+    <path
+        android:fillColor="@color/kze_barrier_stripe_white"
+        android:strokeColor="@color/kze_barrier_border"
+        android:strokeWidth="1.5"
+        android:pathData="M24,52l52,-18l3,8l-52,18z" />
+    <path
+        android:fillColor="@color/kze_barrier_stripe_red"
+        android:pathData="M34,48.5l8,-2.8l3,8l-8,2.8z" />
+    <path
+        android:fillColor="@color/kze_barrier_stripe_red"
+        android:pathData="M50,43l8,-2.8l3,8l-8,2.8z" />
+    <path
+        android:fillColor="@color/kze_barrier_stripe_red"
+        android:pathData="M66,37.4l8,-2.8l3,8l-8,2.8z" />
+    <path
+        android:fillColor="@color/kze_crossbuck_bg"
+        android:strokeColor="@color/kze_crossbuck_border"
+        android:strokeWidth="2"
+        android:pathData="M16,22l6,-4l12,18l-6,4z" />
+    <path
+        android:fillColor="@color/kze_crossbuck_bg"
+        android:strokeColor="@color/kze_crossbuck_border"
+        android:strokeWidth="2"
+        android:pathData="M28,18l6,4l-12,18l-6,-4z" />
+    <path
+        android:fillColor="@color/kze_barrier_pivot"
+        android:pathData="M28,51a5.5,5.5 0,1 0,0.01 0z" />
+    <path
+        android:fillColor="@color/kze_open_signal"
+        android:pathData="M41,62a4,4 0,1 0,0.01 0z" />
+    <path
+        android:fillColor="@color/kze_closed_signal"
+        android:pathData="M53,62a4,4 0,1 0,0.01 0z" />
+</vector>

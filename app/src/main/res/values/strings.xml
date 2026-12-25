@@ -2,9 +2,9 @@
     <string name="app_name">KZE</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
-    <string name="nav_header_title">KZE Beta v0.0.1</string>
-    <string name="nav_header_subtitle">Developed by AsimPP</string>
-    <string name="nav_header_desc">Navigation header</string>
+    <string name="nav_header_title">KZE · Kanhangad Gate</string>
+    <string name="nav_header_subtitle">v3.0 · Developed by Asim PP</string>
+    <string name="nav_header_desc">KZE application logo</string>
     <string name="action_settings">Settings</string>
 
     <string name="menu_home">KZE</string>
@@ -14,13 +14,81 @@
     <string name="nav_close">Close Navigation Drawer</string>
     <string name="feedback_email">assim019.developer@gmail.com</string>
 
+    <string name="toolbar_subtitle">Kanhangad Railway Gate</string>
+    <string name="btn_check_status">Check Status</string>
+    <string name="btn_checking">Checking…</string>
+    <string name="btn_spot_trains">Spot Trains</string>
+    <string name="btn_back_to_gates">Gates</string>
+    <string name="spot_title">Spot Live Trains</string>
+    <string name="spot_manual_sources">Manual Sources</string>
+    <string name="spot_relevant_trains">Relevant Trains</string>
+    <string name="spot_placeholder_title">Select a source to inspect</string>
+    <string name="spot_placeholder_body">Tap any train number above or choose a manual source to view live running status inside the app.</string>
+    <string name="spot_no_trains">No specific trains need manual spotting right now.</string>
+
+    <string name="empty_title">Check Gate Predictions</string>
+    <string name="empty_body">Tap Check Status to inspect predicted OPEN or CLOSED states for Kottikulam Gate, Iqbal Gate, and Kushalnagar Gate using daily schedules and live train status.</string>
+    <string name="empty_note">Predictions are experimental and exclude goods trains and maintenance schedules.</string>
+    <string name="loading_title">Checking gate status…</string>
+    <string name="loading_body">Fetching schedules and evaluating live train positions near Kanhangad (KZE).</string>
+    <string name="status_predicted_open">PREDICTED OPEN</string>
+    <string name="status_predicted_closed">PREDICTED CLOSED</string>
+    <string name="status_disclaimer_title">Prediction Notice</string>
+    <string name="status_disclaimer_default">This does not account for goods trains and maintenance schedules. Always verify crossing conditions in person.</string>
+    <string name="status_unknown_title">Action Recommended</string>
+    <string name="status_unknown_default">At least one train has unavailable live info. Use Spot Trains to verify it manually.</string>
+    <string name="section_gates">Railway Gates</string>
+    <string name="section_gates_hint">Predicted status</string>
+    <string name="section_trains">Relevant Trains</string>
+    <string name="no_trains_title">Clear corridor ahead</string>
+    <string name="no_trains_body">No trains are expected near Kanhangad for at least 25 minutes.</string>
+    <string name="label_reason">Reason</string>
+    <string name="label_updated">Updated</string>
+    <string name="label_location">Location</string>
+    <string name="label_upcoming">Upcoming</string>
+    <string name="label_eta">ETA</string>
+    <string name="label_spot_train">Spot</string>
+    <string name="label_send_feedback">Send Feedback</string>
+    <string name="label_failed_load">Failed to load gate status. Please try again.</string>
+
+    <string name="gate_kottikulam">Kottikulam Gate</string>
+    <string name="gate_iqbal">Iqbal Gate</string>
+    <string name="gate_kushal">Kushalnagar Gate</string>
+    <string name="manual_source_1">NTES</string>
+    <string name="manual_source_2">redBus</string>
+    <string name="manual_source_3">MakeMyTrip</string>
+    <string name="manual_source_4">RailMitra</string>
+
+    <string name="about_title">About KZE</string>
+    <string name="about_hero_title">KZE — Kanhangad Railway Gate</string>
+    <string name="about_hero_version">Version 3.0 · Community Utility (Experimental)</string>
+    <string name="about_hero_author">Developed by Asim PP</string>
+    <string name="about_overview_title">Purpose</string>
+    <string name="about_overview_body">Developed as a service for the community living near Kanhangad\'s railway crossings, KZE aims to provide timely predicted status updates for Kottikulam Gate, Iqbal Gate, and Kushalnagar Gate using daily train schedules and live running data.</string>
+    <string name="about_accuracy_title">How to Use Responsibly</string>
+    <string name="about_accuracy_body">Given the complexity of real-world railway operations, occasional inaccuracies may occur. Goods trains and maintenance schedules are not currently included. Always review the reason, update freshness (Status as of), and Spot Trains data—and verify crossings in person.</string>
+    <string name="about_feedback_title">Feedback &amp; Suggestions</string>
+    <string name="about_feedback_body">Notice an inconsistent prediction or have an idea for improving KZE? Send an email and help make the app more reliable for everyone.</string>
+
+    <string name="help_title">Help &amp; Guide</string>
+    <string name="help_intro">KZE is an experimental community utility. For feedback or issues, use the email button on the main or About screen.</string>
+    <string name="help_check_title">Check Status</string>
+    <string name="help_check_body">Tapping Check Status evaluates approaching trains and predicts OPEN or CLOSED states for Kottikulam Gate, Iqbal Gate, and Kushalnagar Gate. After the first check completes, the Spot Trains button becomes available.</string>
+    <string name="help_spot_title">Spot Trains</string>
+    <string name="help_spot_body">Opens an in-app live tracking view with quick buttons for relevant trains plus four manual sources (NTES, redBus, MakeMyTrip, and RailMitra) so you can cross-check train locations yourself.</string>
+    <string name="help_interpret_title">Interpreting Results</string>
+    <string name="help_interpret_gate">• Gate Status: Predicted OPEN or CLOSED state for each gate—not a confirmed physical gate sensor.</string>
+    <string name="help_interpret_reason">• Reason: Short explanation deduced from the train data in the list below.</string>
+    <string name="help_interpret_updated">• Status as of: How recently the determining train\'s live status was updated, with that train number in parentheses.</string>
+    <string name="help_interpret_us">• US / Upcoming: The train\'s next scheduled stoppage and estimated minutes until arrival.</string>
+    <string name="help_limits_title">Known Limitations</string>
+    <string name="help_limits_body">• Does not account for goods trains or railway maintenance schedules.\n• Accounts for up to roughly 1 hour of train delay.\n• Some trains (such as 56718) may lack live data; these are flagged under Action Recommended so you can spot them manually.</string>
 
     <string name="about_text">
         &lt;h1&gt;KZE Beta v0.0.1 (Experimental)&lt;/h1&gt;
         &lt;p&gt;&lt;strong&gt;Developed by Asim PP&lt;/strong&gt;&lt;/p&gt;
         &lt;p&gt;This is a beta version, still experimental. Developed as a service for the community living near the railway gate, our app aims to provide timely and accurate information on gate status. Utilizing a common logic to predict when the railway gate will be closed, the app strives to be as precise as possible. However, given the complexities of real-world scenarios, occasional inaccuracies in predictions may occur. Also be noted, as of now, this app does not consider goods train and maintenance schedules.&lt;/p&gt;
         &lt;p&gt;We highly value your feedback on any inconsistencies you notice, as well as any suggestions for additional features. Instead of solely relying on the predicted gate status, we encourage you to review the reason information and the last updated time of reason info (Status as of) provided in the table and make informed decisions. Thank you for being part of this journey to enhance the app and make it more reliable for everyone.&lt;/p&gt;
-
     </string>
 
     <string name="help_text">
@@ -28,15 +96,14 @@
         &lt;p&gt;For feedback, please email. Please note that the app is experimental and currently in beta version.&lt;/p&gt;
         &lt;h2&gt;Check Status&lt;/h2&gt;
         &lt;ul&gt;
-        &lt;li&gt;&lt;strong&gt; Status button:&lt;/strong&gt; Clicking status button tries to identify the gate status. At the end, it enables a "SPOT" button which helps to spot the location of relevant trains.&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt; Status button:&lt;/strong&gt; Clicking status button tries to identify the gate status. At the end, it enables a &quot;SPOT&quot; button which helps to spot the location of relevant trains.&lt;/li&gt;
         &lt;li&gt;&lt;strong&gt; Spot button:&lt;/strong&gt; This will only be enabled after you check gate status atleast once. This helps to spot relevant trains and identify its location, arrival time etc. This also enables manual spotting of trains from 4 different sources.&lt;/li&gt;
-
         &lt;h2&gt;How to interpret the result?&lt;/h2&gt;
         &lt;ul&gt;
         &lt;li&gt;&lt;strong&gt; Gate Status:&lt;/strong&gt; This indicates the current status of the railway gate. It is an intelligent prediction made by the app.&lt;/li&gt;
         &lt;li&gt;&lt;strong&gt; Reason:&lt;/strong&gt; This explains why the app concluded the status of the gate. This reason is deduced from the information provided in the table.&lt;/li&gt;
         &lt;li&gt;&lt;strong&gt; Status as of:&lt;/strong&gt; This is the time when the information (Reason info) used for the prediction was last updated. The train that determined the gate status is given in bracket.&lt;/li&gt;
-        &lt;li&gt;&lt;strong&gt; US:&lt;/strong&gt; "US" in the table indicates the upcoming station.&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt; US:&lt;/strong&gt; &quot;US&quot; in the table indicates the upcoming station.&lt;/li&gt;
         &lt;li&gt;&lt;strong&gt; Limitation:&lt;/strong&gt; Currently, the app does not consider goods trains and railway maintenance schedules. Also, it only considers maximum of 1 hour delay from a train.Furthermore, there may be situations where we cannot find information regarding a specific train (such as 56718). In such cases, manual spotting of the train is required by identifying it from the table. We highlight this situation under the title &quot;More details for your plan&quot;. &lt;/li&gt;
         &lt;/ul&gt;
     </string>

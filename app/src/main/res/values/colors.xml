@@ -7,4 +7,65 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <color name="kze_primary">#142B47</color>
+    <color name="kze_primary_dark">#0D1E33</color>
+    <color name="kze_primary_container">#DCE7F5</color>
+    <color name="kze_on_primary">#FFFFFF</color>
+    <color name="kze_on_primary_container">#0F223A</color>
+    <color name="kze_secondary">#1E5B94</color>
+    <color name="kze_secondary_container">#E0EDFA</color>
+    <color name="kze_on_secondary">#FFFFFF</color>
+
+    <color name="kze_bg">#F3F5F9</color>
+    <color name="kze_surface">#FFFFFF</color>
+    <color name="kze_surface_elevated">#F8FAFC</color>
+    <color name="kze_surface_stroke">#DCE3EC</color>
+    <color name="kze_divider">#E2E8F0</color>
+    <color name="kze_ad_bg">#EBEEF3</color>
+
+    <color name="kze_text_primary">#0F172A</color>
+    <color name="kze_text_secondary">#475569</color>
+    <color name="kze_text_muted">#64748B</color>
+
+    <color name="kze_open_fg">#047857</color>
+    <color name="kze_open_container">#E6F7F0</color>
+    <color name="kze_open_stroke">#86D9B8</color>
+    <color name="kze_open_signal">#10B981</color>
+    <color name="kze_open_signal_dim">#CBD5E1</color>
+
+    <color name="kze_closed_fg">#B91C1C</color>
+    <color name="kze_closed_container">#FDECEC</color>
+    <color name="kze_closed_stroke">#F2A6A6</color>
+    <color name="kze_closed_signal">#DC2626</color>
+    <color name="kze_closed_signal_dim">#CBD5E1</color>
+
+    <color name="kze_warn_fg">#92400E</color>
+    <color name="kze_warn_container">#FEF6E0</color>
+    <color name="kze_warn_stroke">#F3CF7A</color>
+
+    <color name="kze_info_fg">#1E40AF</color>
+    <color name="kze_info_container">#EDF4FF</color>
+    <color name="kze_info_stroke">#BFD6F8</color>
+
+    <color name="kze_barrier_mast">#334155</color>
+    <color name="kze_barrier_mast_highlight">#64748B</color>
+    <color name="kze_barrier_base">#94A3B8</color>
+    <color name="kze_barrier_rail">#475569</color>
+    <color name="kze_barrier_stripe_red">#DC2626</color>
+    <color name="kze_barrier_stripe_white">#FFFFFF</color>
+    <color name="kze_barrier_pivot">#1E293B</color>
+    <color name="kze_barrier_counterweight">#475569</color>
+    <color name="kze_barrier_border">#94A3B8</color>
+    <color name="kze_barrier_housing">#1E293B</color>
+    <color name="kze_crossbuck_bg">#FFFFFF</color>
+    <color name="kze_crossbuck_border">#DC2626</color>
+
+    <color name="kze_chip_bg">#E8EEF5</color>
+    <color name="kze_chip_fg">#1E3A5F</color>
+    <color name="kze_chip_selected_bg">#142B47</color>
+    <color name="kze_chip_selected_fg">#FFFFFF</color>
+    <color name="kze_chip_manual_bg">#FFFFFF</color>
+    <color name="kze_chip_manual_stroke">#CBD5E1</color>
+    <color name="kze_chip_manual_fg">#142B47</color>
 </resources>

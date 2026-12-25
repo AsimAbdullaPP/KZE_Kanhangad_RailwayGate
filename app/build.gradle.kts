@@ -34,7 +34,7 @@ android {
 // Chaquopy Python configuration
 chaquopy {
     defaultConfig {
-        buildPython("C:\\Users\\ppman\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.8_qbz5n2kfra8p0\\python.exe")
+        buildPython("C:\\Users\\Professional\\AppData\\Local\\Programs\\Python\\Python38\\python.exe")
 
         version = "3.8"
 

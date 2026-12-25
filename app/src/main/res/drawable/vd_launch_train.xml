@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+
+    <!-- Track rail inside the safe circular splash zone -->
+    <path
+        android:fillColor="#475569"
+        android:pathData="M56,162h176v4h-176z" />
+    <path
+        android:fillColor="#334155"
+        android:pathData="M68,166h8v6h-8zM92,166h8v6h-8zM116,166h8v6h-8zM140,166h8v6h-8zM164,166h8v6h-8zM188,166h8v6h-8zM212,166h8v6h-8z" />
+
+    <!-- Clipped inner zone so train enters/exits cleanly inside the splash icon -->
+    <clip-path
+        android:pathData="M144,144m-82,0a82,82 0,1 1,164 0a82,82 0,1 1,-164 0" />
+
+    <!-- Moving train group (animated left -> right) -->
+    <group
+        android:name="train_group"
+        android:translateX="-110">
+        <!-- Rear coach -->
+        <path
+            android:fillColor="#E2E8F0"
+            android:pathData="M62,130h44c2,0 3,1 3,3v21h-47c-2,0 -3,-1 -3,-3v-18c0,-2 1,-3 3,-3z" />
+        <path
+            android:fillColor="#1E5B94"
+            android:pathData="M59,144h50v4h-50z" />
+        <path
+            android:fillColor="#60A5FA"
+            android:pathData="M65,134h8v7h-8zM78,134h8v7h-8zM91,134h8v7h-8z" />
+        <!-- Coupler -->
+        <path
+            android:fillColor="#94A3B8"
+            android:pathData="M109,146h5v3h-5z" />
+        <!-- Front locomotive -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M114,130h38c5,0 11,4 16,12c2,3 3,6 3,9c0,2 -1,3 -3,3h-54v-24z" />
+        <path
+            android:fillColor="#DC2626"
+            android:pathData="M114,144h56v4h-56z" />
+        <path
+            android:fillColor="#0F172A"
+            android:pathData="M145,133h6c4,0 8,3 11,8h-17z" />
+        <path
+            android:fillColor="#60A5FA"
+            android:pathData="M119,134h9v7h-9zM132,134h9v7h-9z" />
+        <!-- Headlight beam -->
+        <path
+            android:fillColor="#55FDE68A"
+            android:pathData="M170,148l34,-9v20z" />
+        <!-- Wheels -->
+        <path
+            android:fillColor="#0F172A"
+            android:pathData="M70,154a5,5 0,1 0,0.01 0zM97,154a5,5 0,1 0,0.01 0zM126,154a5,5 0,1 0,0.01 0zM155,154a5,5 0,1 0,0.01 0z" />
+    </group>
+</vector>

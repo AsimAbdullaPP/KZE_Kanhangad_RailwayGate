@@ -278,7 +278,204 @@ def run_application(output_capture, cache_dir):
             kushal_gate_state = "OPEN"
             kushal_gate_msg = "Default"
             train_data = {}
+            kottikulam_train_snapshots = []
             table = PrettyTable()
+
+            def is_kottikulam_station(station_name='', station_code=''):
+                if str(station_code or '').strip().upper() == 'KQK':
+                    return True
+                cleaned = re.sub(r'[^A-Za-z0-9\s]', ' ', str(station_name or '')).upper()
+                return bool(re.search(r'\bKOT+IK+ULAM\b', cleaned))
+
+            def _kqk_shift_hhmm(hhmm, delta_minutes):
+                try:
+                    dt = datetime.strptime(str(hhmm).strip(), '%H:%M') + timedelta(minutes=delta_minutes)
+                    return dt.strftime('%H:%M')
+                except (ValueError, TypeError):
+                    return None
+
+            def _kqk_is_time_between(current_hhmm, start_hhmm, end_hhmm):
+                if start_hhmm <= end_hhmm:
+                    return start_hhmm <= current_hhmm <= end_hhmm
+                return current_hhmm >= start_hhmm or current_hhmm <= end_hhmm
+
+            def evaluate_kottikulam_gate(snapshots, from_khd_list, to_khd_list, now_hhmm):
+                kqk_state = 'OPEN'
+                kqk_msg = 'No active train near Kotikulam'
+                kqk_closed_times = []
+                kqk_open_times = []
+                kqk_closed_trains = []
+
+                for snap_train_number, snap_data, raw_status in snapshots:
+                    raw_status_str = str(raw_status if raw_status is not None else 'N/A')
+                    raw_status_lower = raw_status_str.lower()
+                    is_live = 'as of few seconds ago' in raw_status_lower
+                    is_na = raw_status_str.strip() in ('', 'N/A')
+                    mins_ago = None
+                    if not is_live and not is_na:
+                        status_digits = re.findall(r'\d+', raw_status_str)
+                        if status_digits:
+                            mins_ago = int(status_digits[0])
+
+                    if snap_train_number in from_khd_list:
+                        dir_suffix = ' (toward Kasaragod)'
+                    elif snap_train_number in to_khd_list:
+                        dir_suffix = ' (toward Kannur)'
+                    else:
+                        dir_suffix = ''
+
+                    cur_name = snap_data.get('current_station_name', 'N/A')
+                    cur_code = snap_data.get('current_station_code', 'N/A')
+                    cur_dist = snap_data.get('distance_from_source', 'N/A')
+                    cur_info_list = [
+                        info.get('readable_message', '')
+                        for info in (snap_data.get('current_location_info') or [])
+                        if isinstance(info, dict)
+                    ]
+                    cur_info_lower = ' '.join(cur_info_list).lower()
+
+                    ns_info = snap_data.get('next_stoppage_info') or {}
+                    ns_name = ns_info.get('next_stoppage', 'N/A')
+                    ns_code = ns_info.get('next_stoppage_code', '')
+                    ns_time_diff = str(ns_info.get('next_stoppage_time_diff', 'N/A'))
+                    ns_digits = re.findall(r'\d+', ns_time_diff)
+                    reaches_in = int(ns_digits[0]) if ns_digits else None
+
+                    train_kqk_state = 'OPEN'
+                    train_kqk_msg = None
+
+                    # Case 1: Train is currently at Kotikulam (KQK)
+                    if is_kottikulam_station(cur_name, cur_code):
+                        km_match = re.search(r'\b(\d+)\s+kilometers?\s+ahead\s+of\b', cur_info_lower)
+                        km_ahead = int(km_match.group(1)) if km_match else None
+                        if is_live:
+                            if km_ahead is not None and km_ahead >= 2:
+                                train_kqk_state = 'OPEN'
+                                train_kqk_msg = f'Train departed from Kotikulam and passed the gate{dir_suffix}'
+                            elif km_ahead == 1:
+                                train_kqk_state = 'CLOSED'
+                                train_kqk_msg = f'Train is crossing Kotikulam gate{dir_suffix}'
+                            else:
+                                train_kqk_state = 'CLOSED'
+                                train_kqk_msg = f'Train is at Kotikulam station{dir_suffix}'
+                        else:
+                            if km_ahead is not None and km_ahead >= 2 and 'departed' in cur_info_lower:
+                                train_kqk_state = 'OPEN'
+                                train_kqk_msg = f'Train may have already passed Kotikulam gate{dir_suffix}'
+                            else:
+                                cur_eta = snap_data.get('eta', 'N/A')
+                                cur_etd = snap_data.get('etd', 'N/A')
+                                win_start = _kqk_shift_hhmm(cur_eta, -3) if cur_eta not in ('N/A', '', None) else _kqk_shift_hhmm(cur_etd, -5)
+                                win_end = _kqk_shift_hhmm(cur_etd, 3) if cur_etd not in ('N/A', '', None) else _kqk_shift_hhmm(cur_eta, 6)
+                                if win_start and win_end:
+                                    if _kqk_is_time_between(now_hhmm, win_start, win_end):
+                                        train_kqk_state = 'CLOSED'
+                                        train_kqk_msg = f'Train may be at or crossing Kotikulam station{dir_suffix}'
+                                    else:
+                                        train_kqk_state = 'OPEN'
+                                        train_kqk_msg = f'Train may have passed Kotikulam gate{dir_suffix}'
+                                else:
+                                    train_kqk_state = 'CLOSED'
+                                    train_kqk_msg = f'Train may still be at Kotikulam station. Check info{dir_suffix}'
+
+                    # Case 2: Kotikulam (KQK) is the next scheduled stop
+                    elif is_kottikulam_station(ns_name, ns_code):
+                        kqk_eta = 'N/A'
+                        kqk_etd = 'N/A'
+                        for st in (snap_data.get('upcoming_stations') or []):
+                            if isinstance(st, dict) and is_kottikulam_station(st.get('station_name'), st.get('station_code')):
+                                kqk_eta = st.get('eta', 'N/A')
+                                kqk_etd = st.get('etd', 'N/A')
+                                break
+
+                        if reaches_in is not None and reaches_in <= 10:
+                            if is_live or is_na:
+                                train_kqk_state = 'CLOSED'
+                                train_kqk_msg = f'Train reaches Kotikulam in {reaches_in} mins{dir_suffix}'
+                            elif mins_ago is not None:
+                                if (reaches_in - mins_ago) <= 0:
+                                    train_kqk_state = 'CLOSED'
+                                    train_kqk_msg = f'Train may be crossing Kotikulam gate. Was {reaches_in} mins away {mins_ago} mins ago{dir_suffix}'
+                                else:
+                                    win_start = _kqk_shift_hhmm(kqk_eta, -3) if kqk_eta not in ('N/A', '', None) else None
+                                    win_end = _kqk_shift_hhmm(kqk_etd, 3) if kqk_etd not in ('N/A', '', None) else (_kqk_shift_hhmm(kqk_eta, 6) if kqk_eta not in ('N/A', '', None) else None)
+                                    if win_start and win_end:
+                                        if _kqk_is_time_between(now_hhmm, win_start, win_end):
+                                            train_kqk_state = 'CLOSED'
+                                            train_kqk_msg = f'Train may be at or crossing Kotikulam gate{dir_suffix}'
+                                        else:
+                                            train_kqk_state = 'OPEN'
+                                            train_kqk_msg = f'Train yet to reach or may have passed Kotikulam gate{dir_suffix}'
+                                    else:
+                                        train_kqk_state = 'CLOSED'
+                                        train_kqk_msg = f'Train is nearing Kotikulam station{dir_suffix}'
+                            else:
+                                train_kqk_state = 'CLOSED'
+                                train_kqk_msg = f'Train is nearing Kotikulam station{dir_suffix}'
+                        elif reaches_in is None and kqk_eta not in ('N/A', '', None):
+                            win_start = _kqk_shift_hhmm(kqk_eta, -3)
+                            win_end = _kqk_shift_hhmm(kqk_etd, 3) if kqk_etd not in ('N/A', '', None) else _kqk_shift_hhmm(kqk_eta, 6)
+                            if win_start and win_end and _kqk_is_time_between(now_hhmm, win_start, win_end):
+                                train_kqk_state = 'CLOSED'
+                                train_kqk_msg = f'Train may be at or crossing Kotikulam gate{dir_suffix}'
+
+                    # Case 3: Non-stop train passing through Kotikulam (KQK)
+                    else:
+                        kqk_non_stop_dist = None
+                        for st in (snap_data.get('upcoming_stations') or []):
+                            if not isinstance(st, dict):
+                                continue
+                            for ns in (st.get('non_stops') or []):
+                                if isinstance(ns, dict) and is_kottikulam_station(ns.get('station_name'), ns.get('station_code')):
+                                    kqk_non_stop_dist = ns.get('distance_from_source')
+                                    break
+                            if kqk_non_stop_dist is not None:
+                                break
+                        if kqk_non_stop_dist is not None:
+                            try:
+                                dist_to_kqk = float(kqk_non_stop_dist) - float(cur_dist)
+                                if 0 <= dist_to_kqk:
+                                    if is_live and dist_to_kqk <= 5.0:
+                                        train_kqk_state = 'CLOSED'
+                                        train_kqk_msg = f'Non-stop train is {dist_to_kqk:.1f} km from Kotikulam{dir_suffix}'
+                                    elif mins_ago is not None and mins_ago >= 5 and dist_to_kqk <= 10.0:
+                                        train_kqk_state = 'CLOSED'
+                                        train_kqk_msg = f'Non-stop train was {dist_to_kqk:.1f} km from Kotikulam ({mins_ago} mins ago){dir_suffix}'
+                            except (TypeError, ValueError):
+                                pass
+
+                    if train_kqk_state == 'CLOSED':
+                        if kqk_state != 'CLOSED':
+                            kqk_state = 'CLOSED'
+                            kqk_msg = train_kqk_msg
+                        kqk_closed_times.append(raw_status_str)
+                        kqk_closed_trains.append(snap_train_number)
+                    else:
+                        kqk_open_times.append(raw_status_str)
+                        if kqk_state != 'CLOSED' and train_kqk_msg:
+                            kqk_msg = train_kqk_msg
+
+                def _kqk_pick_time(time_list):
+                    if not time_list:
+                        return 'N/A'
+                    if any('as of few seconds ago' in t.lower() for t in time_list):
+                        return 'As of few seconds ago'
+                    digits_list = []
+                    for t in time_list:
+                        if t != 'N/A':
+                            found = re.findall(r'\d+', t)
+                            if found:
+                                digits_list.append(int(found[0]))
+                    return min(digits_list) if digits_list else 'N/A'
+
+                if kqk_closed_times:
+                    kqk_time_label = _kqk_pick_time(kqk_closed_times)
+                    kqk_status_label = f"{kqk_time_label} (mins) - ({', '.join(kqk_closed_trains)})"
+                else:
+                    kqk_time_label = _kqk_pick_time(kqk_open_times)
+                    kqk_status_label = f"{kqk_time_label} (mins)"
+
+                return kqk_state, kqk_msg, kqk_status_label
             # feb 20
             def iterate_more_days(actual_data, train_number):
                 def get_train_data(day):
@@ -346,6 +543,7 @@ def run_application(output_capture, cache_dir):
                     new_data = iterate_more_days(data, train_number)
                     data = new_data
                     ## feb 20 end
+                    kottikulam_train_snapshots.append((train_number, data, data.get('status_as_of', 'N/A')))
 
                     train_name = data.get('train_name', 'N/A')
                     status_as_of = data.get('status_as_of', 'N/A')
@@ -1270,6 +1468,10 @@ def run_application(output_capture, cache_dir):
                 else:
                     kushal_status_as_of = f'{str(kushal_write_time)} (mins)'
 
+            global kottikulam_gate_state, kottikulam_gate_msg, kottikulam_status_as_of
+            kottikulam_gate_state, kottikulam_gate_msg, kottikulam_status_as_of = evaluate_kottikulam_gate(
+                kottikulam_train_snapshots, from_khd, to_khd, current_time
+            )
 
             return iqbal_gate_state, iqbal_gate_msg, kushal_gate_state, kushal_gate_msg, table
 
@@ -1293,9 +1495,10 @@ def run_application(output_capture, cache_dir):
                             except OSError as e:
                                 m = 1
 
-            global kushal_gate_state, iqbal_gate_state
+            global kushal_gate_state, iqbal_gate_state, kottikulam_gate_state
             iqbal_gate_state = 'OPEN'
             kushal_gate_state = 'OPEN'
+            kottikulam_gate_state = 'OPEN'
             process_step_1()
 
         def process_step_1():
@@ -1333,6 +1536,13 @@ def run_application(output_capture, cache_dir):
                     kushal_gate_color = 'red'
                     kushal_symbol = '🔴'
 
+                if kottikulam_gate_state == 'OPEN':
+                    kottikulam_gate_color = 'green'
+                    kottikulam_symbol = '🟢'
+                else:
+                    kottikulam_gate_color = 'red'
+                    kottikulam_symbol = '🔴'
+
                 unknown = False
                 # newly added feb 14
                 for row in table._rows:
@@ -1345,6 +1555,12 @@ def run_application(output_capture, cache_dir):
                 result_output = f"""
                 <html>
                 <body>
+                Gate Status: <font color='{kottikulam_gate_color}'>Kottikulam Gate is {kottikulam_gate_state} {kottikulam_symbol}</font><br>
+                Reason:      <font color='{kottikulam_gate_color}'>{kottikulam_gate_msg}</font><br>
+                Status as of:      <font color='{kottikulam_gate_color}'>{kottikulam_status_as_of}</font><br>
+                
+                <font color='gray'></font><br>
+
                 Gate Status: <font color='{iqbal_gate_color}'>Iqbal Gate is {iqbal_gate_state} {iqbal_symbol}</font><br>
                 Reason:      <font color='{iqbal_gate_color}'>{iqbal_gate_msg}</font><br>
                 Status as of:      <font color='{iqbal_gate_color}'>{iqbal_status_as_of}</font><br>
@@ -1415,13 +1631,17 @@ def run_application(output_capture, cache_dir):
                 iqbal_symbol = '🟢'
                 kushal_gate_color = 'green'
                 kushal_symbol = '🟢'
+                kottikulam_gate_color = 'green'
+                kottikulam_symbol = '🟢'
 
                 result_output = f"""
 <html>
 <body>
+Gate Status: <font color='{kottikulam_gate_color}'>Kottikulam Gate is OPEN {kottikulam_symbol}</font><br>
 Gate Status: <font color='{iqbal_gate_color}'>Iqbal Gate is OPEN {iqbal_symbol}</font><br>
 Gate Status: <font color='{kushal_gate_color}'>Kushalnagar Gate is OPEN {kushal_symbol}</font><br>
 Reason: <font color='green'>No train for at least 25 minutes</font><br>
+Status as of (kottikulam):      <font color='{kottikulam_gate_color}'></font><br>
 Status as of (iqbal):      <font color='{iqbal_gate_color}'></font><br>
 Status as of (kushal):      <font color='{kushal_gate_color}'></font><br>
 

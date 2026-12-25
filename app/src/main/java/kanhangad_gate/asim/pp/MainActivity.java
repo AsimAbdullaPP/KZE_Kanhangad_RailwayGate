@@ -1,92 +1,149 @@
 package kanhangad_gate.asim.pp;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
+import android.util.DisplayMetrics;
+import android.util.Log;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.webkit.ValueCallback;
-import android.webkit.WebResourceResponse;
-import android.widget.Button;
-import android.widget.FrameLayout;
+import android.view.ViewGroup;
+import android.view.WindowMetrics;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 import android.widget.ViewSwitcher;
 
-import com.chaquo.python.PyObject;
-import com.chaquo.python.Python;
-import com.chaquo.python.android.AndroidPlatform;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.material.navigation.NavigationView;
-import com.google.android.gms.ads.AdSize;
-import com.google.android.gms.ads.AdView;
-import com.google.android.gms.ads.MobileAds;
-import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
-import com.google.android.gms.ads.initialization.InitializationStatus;
-
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.GravityCompat;
+import androidx.core.view.ViewCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
-import android.util.DisplayMetrics;
-import android.view.WindowMetrics;
-import android.os.Build;
-import android.Manifest;
-import android.content.pm.PackageManager;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.transition.AutoTransition;
+import androidx.transition.TransitionManager;
+
+import com.chaquo.python.PyObject;
+import com.chaquo.python.Python;
+import com.chaquo.python.android.AndroidPlatform;
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.initialization.InitializationStatus;
+import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.navigation.NavigationView;
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.crashlytics.FirebaseCrashlytics;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 
 import kanhangad_gate.asim.pp.databinding.ActivityMainBinding;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import android.text.Html;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import android.util.Log;
-import com.google.firebase.crashlytics.FirebaseCrashlytics;
-import com.google.firebase.FirebaseApp;
-import android.widget.Toast;
-import android.widget.LinearLayout; // Add this import statement
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import java.util.HashMap;
-import android.webkit.WebSettings;
-import android.webkit.WebResourceRequest;
-import android.webkit.WebResourceError;
-import android.webkit.WebChromeClient;
-import android.webkit.ConsoleMessage;
-import android.graphics.Bitmap;
-
-
 public class MainActivity extends AppCompatActivity {
+    private static final int REQUEST_CODE = 100;
+    private static final String URL_MANUAL_NTES = "https://enquiry.indianrail.gov.in/mntes/";
+    private static final String URL_MANUAL_REDBUS = "https://www.redbus.in/railways/train-running-status";
+    private static final String URL_MANUAL_MMT = "https://www.makemytrip.com/railways/liveStatus/";
+    private static final String URL_MANUAL_RAILMITRA = "https://www.railmitra.com/live-train-running-status/";
+    private static final String URL_TRAIN_PRIMARY_PREFIX = "https://www.goibibo.com/trains/app/trainstatus/results/?train=";
+    private static final String URL_TRAIN_FALLBACK_PREFIX = "https://runningstatus.in/status/";
+
     private AppBarConfiguration mAppBarConfiguration;
     private ActivityMainBinding binding;
     private TextView gateStatusResult;
-    private ProgressBar loadingIndicator;
+    private View loadingIndicator;
     private AdView mAdView1;
     private AdView mAdView2;
-    private static final int REQUEST_CODE = 100;
-    private ViewSwitcher viewSwitcher; // Added ViewSwitcher reference
-    private List<String> trainNumbers = new ArrayList<>();
-    private HashMap<Button, WebView> buttonWebViewMap = new HashMap<>(); // Declare and initialize the map
+    private ViewSwitcher viewSwitcher;
+    private MaterialButton btnCheckGateStatus;
+    private MaterialButton btnSwitchToSecondary;
+    private View cardEmptyState;
+    private View cardLoadingState;
+    private View containerResults;
+    private ViewGroup mainContentContainer;
+    private View cardUnknownWarning;
+    private TextView tvUnknownWarning;
+    private TextView tvDisclaimer;
+    private View cardNoTrains;
+    private View sectionTrainsHeader;
+    private TextView tvTrainCount;
+    private View cardFallbackMessage;
+    private TrainLaunchOverlayView launchOverlay;
+    private RecyclerView rvTrains;
+    private TrainStatusAdapter trainStatusAdapter;
 
+    private MaterialCardView cardGateKottikulam;
+    private TextView tvKottikulamName;
+    private View pillKottikulamState;
+    private View dotKottikulamState;
+    private TextView tvKottikulamBadge;
+    private TextView tvKottikulamReason;
+    private View rowKottikulamUpdated;
+    private TextView tvKottikulamUpdated;
+    private RailwayGateBarrierView barrierKottikulam;
+
+    private MaterialCardView cardGateIqbal;
+    private TextView tvIqbalName;
+    private View pillIqbalState;
+    private View dotIqbalState;
+    private TextView tvIqbalBadge;
+    private TextView tvIqbalReason;
+    private View rowIqbalUpdated;
+    private TextView tvIqbalUpdated;
+    private RailwayGateBarrierView barrierIqbal;
+
+    private MaterialCardView cardGateKushal;
+    private TextView tvKushalName;
+    private View pillKushalState;
+    private View dotKushalState;
+    private TextView tvKushalBadge;
+    private TextView tvKushalReason;
+    private View rowKushalUpdated;
+    private TextView tvKushalUpdated;
+    private RailwayGateBarrierView barrierKushal;
+
+    private Boolean lastKottikulamOpen = null;
+    private Boolean lastIqbalOpen = null;
+    private Boolean lastKushalOpen = null;
+    private boolean hasCompletedFirstCheck = false;
+    private boolean isFetching = false;
+
+    private final List<String> trainNumbers = new ArrayList<>();
+    private final List<GateStatusParser.TrainRow> pendingTrainRows = new ArrayList<>();
+    private final HashMap<TextView, WebView> buttonWebViewMap = new HashMap<>();
+    private final HashMap<String, TextView> trainNumberChipMap = new HashMap<>();
+    private final List<TextView> allSpotChips = new ArrayList<>();
+    private final List<WebView> activeWebViews = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
 
         MobileAds.initialize(this, new OnInitializationCompleteListener() {
             @Override
@@ -103,47 +160,55 @@ public class MainActivity extends AppCompatActivity {
 
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        viewSwitcher = (ViewSwitcher) findViewById(R.id.viewSwitcher);
         setSupportActionBar(binding.appBarMain.toolbar);
+
+        launchOverlay = binding.launchOverlay;
+        if (savedInstanceState == null && launchOverlay != null) {
+            launchOverlay.startAnimation();
+        }
+
+        viewSwitcher = findViewById(R.id.viewSwitcher);
         mAdView1 = findViewById(R.id.adView);
         mAdView2 = findViewById(R.id.adView2);
         gateStatusResult = findViewById(R.id.tv_gate_status_result);
         loadingIndicator = findViewById(R.id.loading_indicator);
+        btnCheckGateStatus = findViewById(R.id.btn_check_gate_status);
+        btnSwitchToSecondary = findViewById(R.id.btn_switch_to_secondary);
+        MaterialButton btnSwitchToMain = findViewById(R.id.btn_switch_to_main);
 
-        // Add these lines after initializing UI components
-        Button btnSwitchToSecondary = findViewById(R.id.btn_switch_to_secondary);
-        Button btnSwitchToMain = findViewById(R.id.btn_switch_to_main);
-        btnSwitchToSecondary.setVisibility(View.GONE);  //hide initially
-        btnSwitchToSecondary.setOnClickListener(v -> viewSwitcher.showNext());
-        btnSwitchToMain.setOnClickListener(v -> viewSwitcher.showNext());
+        cardEmptyState = findViewById(R.id.card_empty_state);
+        cardLoadingState = findViewById(R.id.card_loading_state);
+        containerResults = findViewById(R.id.container_results);
+        mainContentContainer = findViewById(R.id.main_content_container);
+        cardUnknownWarning = findViewById(R.id.card_unknown_warning);
+        tvUnknownWarning = findViewById(R.id.tv_unknown_warning);
+        tvDisclaimer = findViewById(R.id.tv_disclaimer);
+        cardNoTrains = findViewById(R.id.card_no_trains);
+        sectionTrainsHeader = findViewById(R.id.section_trains_header);
+        tvTrainCount = findViewById(R.id.tv_train_count);
+        cardFallbackMessage = findViewById(R.id.card_fallback_message);
 
-        // After initializing viewSwitcher
-        //populateDynamicButtons(0); // Create buttons
+        bindGateViews();
 
-        // Or call when switching layouts:
-        btnSwitchToSecondary.setOnClickListener(v -> {
-            viewSwitcher.showNext();
-            //populateDynamicButtons(trainNumbers.size()); // Refresh buttons when switching
-            populateDynamicButtons(trainNumbers);
-        });
+        rvTrains = findViewById(R.id.rv_trains);
+        rvTrains.setLayoutManager(new LinearLayoutManager(this));
+        trainStatusAdapter = new TrainStatusAdapter(this::openSpotForTrain);
+        rvTrains.setAdapter(trainStatusAdapter);
 
-        Button checkGateStatusButton = findViewById(R.id.btn_check_gate_status);
-        checkGateStatusButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                gateStatusResult.setText("");
-                loadingIndicator.setVisibility(View.VISIBLE);
-                getGateStatus();
+        btnSwitchToSecondary.setVisibility(View.GONE);
+        btnSwitchToSecondary.setOnClickListener(v -> showSpotView(null));
+        btnSwitchToMain.setOnClickListener(v -> showMainView());
+
+        btnCheckGateStatus.setOnClickListener(v -> {
+            if (isFetching) {
+                return;
             }
+            startStatusCheckUi();
+            getGateStatus();
         });
 
         FloatingActionButton sendEmailButton = findViewById(R.id.fab);
-        sendEmailButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                sendEmail();
-            }
-        });
+        sendEmailButton.setOnClickListener(v -> sendEmail());
 
         DrawerLayout drawer = binding.drawerLayout;
         NavigationView navigationView = binding.navView;
@@ -175,32 +240,140 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (drawer.isDrawerOpen(GravityCompat.START)) {
+                    drawer.closeDrawer(GravityCompat.START);
+                } else if (viewSwitcher.getDisplayedChild() == 1) {
+                    showMainView();
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
     }
 
-    // Merged menu handling for both exit and layout switching
+    private void bindGateViews() {
+        View kottikulamRoot = findViewById(R.id.card_gate_kottikulam);
+        cardGateKottikulam = (MaterialCardView) kottikulamRoot;
+        tvKottikulamName = kottikulamRoot.findViewById(R.id.tv_gate_name);
+        pillKottikulamState = kottikulamRoot.findViewById(R.id.pill_gate_state);
+        dotKottikulamState = kottikulamRoot.findViewById(R.id.dot_gate_state);
+        tvKottikulamBadge = kottikulamRoot.findViewById(R.id.tv_gate_badge);
+        tvKottikulamReason = kottikulamRoot.findViewById(R.id.tv_gate_reason);
+        rowKottikulamUpdated = kottikulamRoot.findViewById(R.id.row_gate_updated);
+        tvKottikulamUpdated = kottikulamRoot.findViewById(R.id.tv_gate_updated);
+        barrierKottikulam = kottikulamRoot.findViewById(R.id.gate_barrier_view);
+        tvKottikulamName.setText(R.string.gate_kottikulam);
+
+        View iqbalRoot = findViewById(R.id.card_gate_iqbal);
+        cardGateIqbal = (MaterialCardView) iqbalRoot;
+        tvIqbalName = iqbalRoot.findViewById(R.id.tv_gate_name);
+        pillIqbalState = iqbalRoot.findViewById(R.id.pill_gate_state);
+        dotIqbalState = iqbalRoot.findViewById(R.id.dot_gate_state);
+        tvIqbalBadge = iqbalRoot.findViewById(R.id.tv_gate_badge);
+        tvIqbalReason = iqbalRoot.findViewById(R.id.tv_gate_reason);
+        rowIqbalUpdated = iqbalRoot.findViewById(R.id.row_gate_updated);
+        tvIqbalUpdated = iqbalRoot.findViewById(R.id.tv_gate_updated);
+        barrierIqbal = iqbalRoot.findViewById(R.id.gate_barrier_view);
+        tvIqbalName.setText(R.string.gate_iqbal);
+
+        View kushalRoot = findViewById(R.id.card_gate_kushal);
+        cardGateKushal = (MaterialCardView) kushalRoot;
+        tvKushalName = kushalRoot.findViewById(R.id.tv_gate_name);
+        pillKushalState = kushalRoot.findViewById(R.id.pill_gate_state);
+        dotKushalState = kushalRoot.findViewById(R.id.dot_gate_state);
+        tvKushalBadge = kushalRoot.findViewById(R.id.tv_gate_badge);
+        tvKushalReason = kushalRoot.findViewById(R.id.tv_gate_reason);
+        rowKushalUpdated = kushalRoot.findViewById(R.id.row_gate_updated);
+        tvKushalUpdated = kushalRoot.findViewById(R.id.tv_gate_updated);
+        barrierKushal = kushalRoot.findViewById(R.id.gate_barrier_view);
+        tvKushalName.setText(R.string.gate_kushal);
+    }
+
+    private void startStatusCheckUi() {
+        isFetching = true;
+        btnCheckGateStatus.setEnabled(false);
+        btnCheckGateStatus.setText(R.string.btn_checking);
+        gateStatusResult.setText("");
+        cardFallbackMessage.setVisibility(View.GONE);
+        pendingTrainRows.clear();
+
+        AutoTransition transition = new AutoTransition();
+        transition.setDuration(200);
+        TransitionManager.beginDelayedTransition(mainContentContainer, transition);
+
+        loadingIndicator.setVisibility(View.VISIBLE);
+        cardEmptyState.setVisibility(View.GONE);
+        cardLoadingState.setVisibility(View.VISIBLE);
+    }
+
+    private void finishStatusCheckUi(boolean success) {
+        isFetching = false;
+        btnCheckGateStatus.setEnabled(true);
+        btnCheckGateStatus.setText(R.string.btn_check_status);
+        loadingIndicator.setVisibility(View.GONE);
+        cardLoadingState.setVisibility(View.GONE);
+
+        if (success) {
+            hasCompletedFirstCheck = true;
+            btnSwitchToSecondary.setVisibility(View.VISIBLE);
+        } else if (containerResults.getVisibility() != View.VISIBLE
+                && cardFallbackMessage.getVisibility() != View.VISIBLE) {
+            cardEmptyState.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void showSpotView(String trainNumberToSelect) {
+        populateDynamicButtons(trainNumbers);
+        if (viewSwitcher.getDisplayedChild() != 1) {
+            viewSwitcher.setInAnimation(this, R.anim.slide_in_right);
+            viewSwitcher.setOutAnimation(this, R.anim.slide_out_left);
+            viewSwitcher.setDisplayedChild(1);
+        }
+        if (trainNumberToSelect != null) {
+            TextView chip = trainNumberChipMap.get(trainNumberToSelect);
+            if (chip != null) {
+                chip.performClick();
+            }
+        }
+    }
+
+    private void showMainView() {
+        if (viewSwitcher.getDisplayedChild() != 0) {
+            viewSwitcher.setInAnimation(this, R.anim.slide_in_left);
+            viewSwitcher.setOutAnimation(this, R.anim.slide_out_right);
+            viewSwitcher.setDisplayedChild(0);
+        }
+    }
+
+    private void openSpotForTrain(String trainNumber) {
+        if (!hasCompletedFirstCheck) {
+            return;
+        }
+        showSpotView(trainNumber);
+    }
+
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        // Inflate both menus
-        getMenuInflater().inflate(R.menu.main, menu); // For switch layout
-
-        // Style the exit item
+        getMenuInflater().inflate(R.menu.main, menu);
         MenuItem exitItem = menu.findItem(R.id.action_exit);
-        SpannableString s = new SpannableString(exitItem.getTitle());
-        s.setSpan(new ForegroundColorSpan(Color.RED), 0, s.length(), 0);
-        exitItem.setTitle(s);
-
+        if (exitItem != null) {
+            SpannableString s = new SpannableString(exitItem.getTitle());
+            s.setSpan(new ForegroundColorSpan(ContextCompat.getColor(this, R.color.kze_closed_signal)), 0, s.length(), 0);
+            exitItem.setTitle(s);
+        }
         return true;
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        int id = item.getItemId();
-
-        if (id == R.id.action_exit) {
+        if (item.getItemId() == R.id.action_exit) {
             finish();
             return true;
         }
-
         return super.onOptionsItemSelected(item);
     }
 
@@ -210,265 +383,200 @@ public class MainActivity extends AppCompatActivity {
         loadBannerAd();
     }
 
-    private void populateDynamicButtons(List<String> trainNumbers) {
-        // Get the containers from secondary layout
-        LinearLayout manualButtonsContainer = findViewById(R.id.manual_buttons_container); // New container for manual buttons
-        LinearLayout buttonsContainer = findViewById(R.id.buttons_container); // Existing container for dynamic buttons
+    @Override
+    protected void onDestroy() {
+        if (launchOverlay != null) {
+            launchOverlay.cancelAnimation();
+        }
+        destroyWebViews();
+        super.onDestroy();
+    }
+
+    private void destroyWebViews() {
+        for (WebView webView : activeWebViews) {
+            try {
+                webView.stopLoading();
+                if (webView.getParent() instanceof ViewGroup) {
+                    ((ViewGroup) webView.getParent()).removeView(webView);
+                }
+                webView.destroy();
+            } catch (Exception ignored) {
+            }
+        }
+        activeWebViews.clear();
+        buttonWebViewMap.clear();
+        trainNumberChipMap.clear();
+        allSpotChips.clear();
+    }
+
+    private void populateDynamicButtons(List<String> trains) {
+        LinearLayout manualButtonsContainer = findViewById(R.id.manual_buttons_container);
+        LinearLayout buttonsContainer = findViewById(R.id.buttons_container);
         LinearLayout webViewContainer = findViewById(R.id.webview_container);
         ProgressBar progressBar = findViewById(R.id.progress_bar);
+        View spotPlaceholder = findViewById(R.id.spot_placeholder);
+        TextView tvSpotNoTrains = findViewById(R.id.tv_spot_no_trains);
 
-        // Clear existing views
+        destroyWebViews();
         manualButtonsContainer.removeAllViews();
         buttonsContainer.removeAllViews();
         webViewContainer.removeAllViews();
-        buttonWebViewMap.clear();
+        spotPlaceholder.setVisibility(View.VISIBLE);
+        progressBar.setVisibility(View.GONE);
 
-        // Create the "Manual Check" buttons
-        if (!trainNumbers.isEmpty()) {
-            // Manual Check 1
-            Button manualCheckButton1 = new Button(this);
-            manualCheckButton1.setLayoutParams(new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-            ));
-            manualCheckButton1.setText("Manual1");
-            manualCheckButton1.setPadding(0, 0, 0, 0); // Smaller padding for smaller buttons
-            manualCheckButton1.setTextSize(10); // Smaller text size
-            manualCheckButton1.setBackgroundResource(R.drawable.btn_manual_style);
-            manualButtonsContainer.addView(manualCheckButton1); // Add to manual container
-
-            WebView manualWebView1 = new WebView(this);
-            manualWebView1.setLayoutParams(new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.MATCH_PARENT
-            ));
-            manualWebView1.setWebViewClient(new WebViewClient() {
-                @Override
-                public void onPageFinished(WebView view, String url) {
-                    super.onPageFinished(view, url);
-                    progressBar.setVisibility(View.GONE);
-                }
-
-                @Override
-                public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                    super.onReceivedError(view, request, error);
-                }
-            });
-            manualWebView1.getSettings().setJavaScriptEnabled(true);
-            manualWebView1.getSettings().setDomStorageEnabled(true);
-            webViewContainer.addView(manualWebView1);
-
-            manualCheckButton1.setOnClickListener(v -> {
-                for (int i = 0; i < webViewContainer.getChildCount(); i++) {
-                    webViewContainer.getChildAt(i).setVisibility(View.GONE);
-                }
-                progressBar.setVisibility(View.VISIBLE);
-                manualWebView1.setVisibility(View.VISIBLE);
-                manualWebView1.loadUrl("https://enquiry.indianrail.gov.in/mntes/");
-            });
-
-            // Manual Check 2
-            Button manualCheckButton2 = new Button(this);
-            manualCheckButton2.setLayoutParams(new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-            ));
-            manualCheckButton2.setText("Manual2");
-            manualCheckButton2.setPadding(0, 0, 0, 0); // Smaller padding
-            manualCheckButton2.setTextSize(10); // Smaller text size
-            manualCheckButton2.setBackgroundResource(R.drawable.btn_manual_style);
-            manualButtonsContainer.addView(manualCheckButton2); // Add to manual container
-
-            WebView manualWebView2 = new WebView(this);
-            manualWebView2.setLayoutParams(new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.MATCH_PARENT
-            ));
-            manualWebView2.setWebViewClient(new WebViewClient() {
-                @Override
-                public void onPageFinished(WebView view, String url) {
-                    super.onPageFinished(view, url);
-                    progressBar.setVisibility(View.GONE);
-                }
-
-                @Override
-                public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                    super.onReceivedError(view, request, error);
-                }
-            });
-            manualWebView2.getSettings().setJavaScriptEnabled(true);
-            manualWebView2.getSettings().setDomStorageEnabled(true);
-            webViewContainer.addView(manualWebView2);
-
-            manualCheckButton2.setOnClickListener(v -> {
-                for (int i = 0; i < webViewContainer.getChildCount(); i++) {
-                    webViewContainer.getChildAt(i).setVisibility(View.GONE);
-                }
-                progressBar.setVisibility(View.VISIBLE);
-                manualWebView2.setVisibility(View.VISIBLE);
-                manualWebView2.loadUrl("https://www.redbus.in/railways/train-running-status");
-            });
-
-            // manual button 3
-            Button manualCheckButton3 = new Button(this);
-            manualCheckButton3.setLayoutParams(new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-            ));
-            manualCheckButton3.setText("Manual3");
-            manualCheckButton3.setPadding(0, 0, 0, 0); // Smaller padding for smaller buttons
-            manualCheckButton3.setTextSize(10); // Smaller text size
-            manualCheckButton3.setBackgroundResource(R.drawable.btn_manual_style);
-            manualButtonsContainer.addView(manualCheckButton3); // Add to manual container
-
-            WebView manualWebView3 = new WebView(this);
-            manualWebView3.setLayoutParams(new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.MATCH_PARENT
-            ));
-            manualWebView3.setWebViewClient(new WebViewClient() {
-                @Override
-                public void onPageFinished(WebView view, String url) {
-                    super.onPageFinished(view, url);
-                    progressBar.setVisibility(View.GONE);
-                }
-
-                @Override
-                public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                    super.onReceivedError(view, request, error);
-                }
-            });
-            manualWebView3.getSettings().setJavaScriptEnabled(true);
-            manualWebView3.getSettings().setDomStorageEnabled(true);
-            webViewContainer.addView(manualWebView3);
-
-            manualCheckButton3.setOnClickListener(v -> {
-                for (int i = 0; i < webViewContainer.getChildCount(); i++) {
-                    webViewContainer.getChildAt(i).setVisibility(View.GONE);
-                }
-                progressBar.setVisibility(View.VISIBLE);
-                manualWebView3.setVisibility(View.VISIBLE);
-                manualWebView3.loadUrl("https://www.makemytrip.com/railways/liveStatus/");
-            });
-
-            // manual 4
-            Button manualCheckButton4 = new Button(this);
-            manualCheckButton4.setLayoutParams(new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-            ));
-            manualCheckButton4.setText("Manual4");
-            manualCheckButton4.setPadding(0, 0, 0, 0); // Smaller padding for smaller buttons
-            manualCheckButton4.setTextSize(10); // Smaller text size
-            manualCheckButton4.setBackgroundResource(R.drawable.btn_manual_style);
-            manualButtonsContainer.addView(manualCheckButton4); // Add to manual container
-
-            WebView manualWebView4 = new WebView(this);
-            manualWebView4.setLayoutParams(new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.MATCH_PARENT
-            ));
-            manualWebView4.setWebViewClient(new WebViewClient() {
-                @Override
-                public void onPageFinished(WebView view, String url) {
-                    super.onPageFinished(view, url);
-                    progressBar.setVisibility(View.GONE);
-                }
-
-                @Override
-                public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                    super.onReceivedError(view, request, error);
-                }
-            });
-            manualWebView4.getSettings().setJavaScriptEnabled(true);
-            manualWebView4.getSettings().setDomStorageEnabled(true);
-            webViewContainer.addView(manualWebView4);
-
-            manualCheckButton4.setOnClickListener(v -> {
-                for (int i = 0; i < webViewContainer.getChildCount(); i++) {
-                    webViewContainer.getChildAt(i).setVisibility(View.GONE);
-                }
-                progressBar.setVisibility(View.VISIBLE);
-                manualWebView4.setVisibility(View.VISIBLE);
-                manualWebView4.loadUrl("https://www.railmitra.com/live-train-running-status/");
-            });
-
+        if (!trains.isEmpty()) {
+            addManualSourceChip(manualButtonsContainer, webViewContainer, progressBar, spotPlaceholder,
+                    getString(R.string.manual_source_1), URL_MANUAL_NTES);
+            addManualSourceChip(manualButtonsContainer, webViewContainer, progressBar, spotPlaceholder,
+                    getString(R.string.manual_source_2), URL_MANUAL_REDBUS);
+            addManualSourceChip(manualButtonsContainer, webViewContainer, progressBar, spotPlaceholder,
+                    getString(R.string.manual_source_3), URL_MANUAL_MMT);
+            addManualSourceChip(manualButtonsContainer, webViewContainer, progressBar, spotPlaceholder,
+                    getString(R.string.manual_source_4), URL_MANUAL_RAILMITRA);
+            tvSpotNoTrains.setVisibility(View.GONE);
+        } else {
+            tvSpotNoTrains.setVisibility(View.VISIBLE);
         }
 
-        // Iterate through the list and create a button for each train number
-        for (String trainNumber : trainNumbers) {
-            Button button = new Button(this);
-            button.setLayoutParams(new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-            ));
-            button.setText(trainNumber);
-            button.setPadding(16, 8, 16, 8);
-            button.setTextSize(12);
-            button.setBackgroundResource(R.drawable.btn_small_style);
-            buttonsContainer.addView(button); // Add to dynamic buttons container
+        for (String trainNumber : trains) {
+            TextView chip = createSpotChip(trainNumber, false);
+            buttonsContainer.addView(chip);
+            allSpotChips.add(chip);
+            trainNumberChipMap.put(trainNumber, chip);
 
-            // Create WebView for this button
-            WebView webView = new WebView(this);
-            webView.setLayoutParams(new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.MATCH_PARENT
-            ));
-            webView.setWebViewClient(new WebViewClient() {
-                @Override
-                public void onPageFinished(WebView view, String url) {
-                    super.onPageFinished(view, url);
-                    progressBar.setVisibility(View.GONE);
-                }
-
-                @Override
-                public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                    super.onReceivedError(view, request, error);
-                    view.loadUrl("https://runningstatus.in/status/" + trainNumber);
-                }
-            });
-            webView.getSettings().setJavaScriptEnabled(true);
-            webView.getSettings().setDomStorageEnabled(true);
-            webView.setVisibility(View.GONE);
+            WebView webView = createConfiguredWebView(progressBar, trainNumber);
             webViewContainer.addView(webView);
+            activeWebViews.add(webView);
+            buttonWebViewMap.put(chip, webView);
 
-            buttonWebViewMap.put(button, webView);
-
-            button.setOnClickListener(v -> {
-                for (int i = 0; i < webViewContainer.getChildCount(); i++) {
-                    webViewContainer.getChildAt(i).setVisibility(View.GONE);
-                }
+            chip.setOnClickListener(v -> {
+                selectSpotChip(chip);
+                spotPlaceholder.setVisibility(View.GONE);
+                hideAllWebViews(webViewContainer);
                 progressBar.setVisibility(View.VISIBLE);
-                WebView selectedWebView = buttonWebViewMap.get(button);
+                WebView selectedWebView = buttonWebViewMap.get(chip);
                 if (selectedWebView != null) {
                     selectedWebView.setVisibility(View.VISIBLE);
-                    selectedWebView.loadUrl("https://www.goibibo.com/trains/app/trainstatus/results/?train=" + trainNumber);
+                    selectedWebView.loadUrl(URL_TRAIN_PRIMARY_PREFIX + trainNumber);
                 }
             });
         }
     }
 
-    // Method to load the banner ad
+    private void addManualSourceChip(
+            LinearLayout manualButtonsContainer,
+            LinearLayout webViewContainer,
+            ProgressBar progressBar,
+            View spotPlaceholder,
+            String label,
+            String url
+    ) {
+        TextView chip = createSpotChip(label, true);
+        manualButtonsContainer.addView(chip);
+        allSpotChips.add(chip);
+
+        WebView webView = createConfiguredWebView(progressBar, null);
+        webViewContainer.addView(webView);
+        activeWebViews.add(webView);
+
+        chip.setOnClickListener(v -> {
+            selectSpotChip(chip);
+            spotPlaceholder.setVisibility(View.GONE);
+            hideAllWebViews(webViewContainer);
+            progressBar.setVisibility(View.VISIBLE);
+            webView.setVisibility(View.VISIBLE);
+            webView.loadUrl(url);
+        });
+    }
+
+    private TextView createSpotChip(String label, boolean isManualSource) {
+        TextView chip = new TextView(this);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        params.setMargins(0, 0, dp(8), 0);
+        chip.setLayoutParams(params);
+        chip.setText(label);
+        chip.setGravity(Gravity.CENTER);
+        chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        chip.setPadding(dp(12), dp(7), dp(12), dp(7));
+        chip.setBackgroundResource(isManualSource ? R.drawable.bg_chip_manual : R.drawable.bg_chip_train);
+        chip.setTextColor(ContextCompat.getColor(
+                this,
+                isManualSource ? R.color.kze_chip_manual_fg : R.color.kze_chip_fg
+        ));
+        chip.setTag(isManualSource);
+        return chip;
+    }
+
+    private void selectSpotChip(TextView selected) {
+        for (TextView chip : allSpotChips) {
+            boolean isSelected = chip == selected;
+            boolean isManual = Boolean.TRUE.equals(chip.getTag());
+            chip.setSelected(isSelected);
+            int colorRes;
+            if (isSelected) {
+                colorRes = isManual ? R.color.kze_on_secondary : R.color.kze_chip_selected_fg;
+            } else {
+                colorRes = isManual ? R.color.kze_chip_manual_fg : R.color.kze_chip_fg;
+            }
+            chip.setTextColor(ContextCompat.getColor(this, colorRes));
+        }
+    }
+
+    private WebView createConfiguredWebView(ProgressBar progressBar, String fallbackTrainNumber) {
+        WebView webView = new WebView(this);
+        webView.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.MATCH_PARENT
+        ));
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                progressBar.setVisibility(View.GONE);
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                super.onReceivedError(view, request, error);
+                if (fallbackTrainNumber != null) {
+                    view.loadUrl(URL_TRAIN_FALLBACK_PREFIX + fallbackTrainNumber);
+                }
+            }
+        });
+        webView.getSettings().setJavaScriptEnabled(true);
+        webView.getSettings().setDomStorageEnabled(true);
+        webView.setVisibility(View.GONE);
+        return webView;
+    }
+
+    private static void hideAllWebViews(LinearLayout webViewContainer) {
+        for (int i = 0; i < webViewContainer.getChildCount(); i++) {
+            webViewContainer.getChildAt(i).setVisibility(View.GONE);
+        }
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
     private void loadBannerAd() {
-        // Create an AdRequest
-        if (mAdView1 != null && mAdView2 != null) {  // Check if the AdView is not null
+        if (mAdView1 != null && mAdView2 != null) {
             AdRequest adRequest = new AdRequest.Builder().build();
-            mAdView1.loadAd(adRequest);  // Load the ad
+            mAdView1.loadAd(adRequest);
             mAdView2.loadAd(adRequest);
         } else {
             Log.e("AdView", "AdView is null. Make sure the view is initialized properly.");
         }
     }
 
-    // New method to send an email
     private void sendEmail() {
         Intent emailIntent = new Intent(Intent.ACTION_SEND);
         emailIntent.setType("message/rfc822");
-        //emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{"assim019.developer@gmail.com"});
         String feedbackEmail = getString(R.string.feedback_email);
         emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{feedbackEmail});
-        //emailIntent.putExtra(Intent.EXTRA_SUBJECT, "Subject Here");
-        //emailIntent.putExtra(Intent.EXTRA_TEXT, "Email body content here.");
         try {
             startActivity(Intent.createChooser(emailIntent, "Send email..."));
         } catch (android.content.ActivityNotFoundException e) {
@@ -487,92 +595,68 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void run() {
                 try {
-                    // Initialize Python instance and get the module
                     Python py = Python.getInstance();
                     PyObject pyObj = py.getModule("main");
 
-                    // Set up output capture to capture the Python script's output
                     OutputCapture capture = new OutputCapture(message -> {
+                        String text = message == null ? "" : message.toString();
                         runOnUiThread(() -> {
-                            if (isValidJson(message.toString())) {
-                                renderTable(parseJsonToTable(message.toString()));
+                            if (isFinishing() || isDestroyed()) {
+                                return;
+                            }
+                            if (GateStatusParser.isValidJson(text)) {
+                                renderTrainRows(GateStatusParser.parseTrainTable(text));
                             } else {
-                                renderHtml(message.toString());
+                                renderHtml(text);
                             }
                         });
                     });
 
-                    // Get cache directory path
                     String cacheDirPath = getCacheDir().getAbsolutePath();
                     Log.d("CacheDirPath", cacheDirPath);
 
-                    // Capture the output and pass the cache directory to Python script
                     PyObject pyCapture = PyObject.fromJava(capture);
-                    pyObj.callAttr("run_application", pyCapture, cacheDirPath);
+                    // Approved single-call fix: capture return value directly instead of running main.run_application() twice.
+                    PyObject result = pyObj.callAttr("run_application", pyCapture, cacheDirPath);
 
-                    /* // Test crash (Force a crash for testing) - start
-                    if (true) {
-                        // Log before crash
-                        FirebaseCrashlytics.getInstance().log("Before forced crash");
-
-                        // This will be a **non-caught exception** (because it's in a background thread)
-                        RuntimeException e = new RuntimeException("Test Crash: This is a forced crash for Firebase Crashlytics.");
-                        FirebaseCrashlytics.getInstance().recordException(e);  // Manually record the exception as fatal
-
-                        // Re-throw the exception in the main thread to make it fatal
-                        runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                throw e;  // Rethrow the exception on the main thread to ensure it's treated as a fatal crash
-                            }
-                        });
+                    List<String> parsedTrainNumbers = new ArrayList<>();
+                    if (result != null) {
+                        for (PyObject obj : result.asList()) {
+                            String number = obj.toString();
+                            parsedTrainNumbers.add(number);
+                            Log.d("TrainNumbers", number);
+                        }
                     }
-                    // test crash end */
 
                     runOnUiThread(() -> {
-                        loadingIndicator.setVisibility(View.GONE);
-                        // Enable the button if no exception occurs
-                        Button btnSwitchToSecondary = findViewById(R.id.btn_switch_to_secondary);
-                        btnSwitchToSecondary.setVisibility(View.VISIBLE);
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
+                        trainNumbers.clear();
+                        trainNumbers.addAll(parsedTrainNumbers);
+                        trainStatusAdapter.updateSpottableNumbers(trainNumbers);
+                        finishStatusCheckUi(true);
                     });
 
-                    PyObject pyModule = Python.getInstance().getModule("main");
-                    PyObject result = pyModule.callAttr("run_application", pyCapture, cacheDirPath);
-
-                    List<PyObject> pyList = result.asList();
-                    trainNumbers.clear();
-                    //List<String> trainNumbers = new ArrayList<>();
-
-                    for (PyObject obj : pyList) {
-                        trainNumbers.add(obj.toString());  // Use obj here
-                        Log.d("TrainNumbers", obj.toString());
-                    }
-
                 } catch (Exception e) {
-                    // Log the exception to Firebase Crashlytics
                     FirebaseCrashlytics.getInstance().recordException(e);
                     FirebaseCrashlytics.getInstance().log("Error occurred while fetching gate status");
-
-                    // Optionally, log more custom data
                     FirebaseCrashlytics.getInstance().setCustomKey("CacheDirPath", getCacheDir().getAbsolutePath());
                     FirebaseCrashlytics.getInstance().setCustomKey("ThreadName", Thread.currentThread().getName());
 
-                    // Also, log to Logcat (optional)
                     Log.e("GateStatusError", "Error occurred in getGateStatus", e);
 
-                    // Ensure UI updates happen on the main thread in case of errors
                     runOnUiThread(() -> {
-                        loadingIndicator.setVisibility(View.GONE);
-                        // Optionally show an error message to the user
-                        Toast.makeText(getApplicationContext(), "Failed to load gate status. Please try again.", Toast.LENGTH_SHORT).show();
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
+                        finishStatusCheckUi(false);
+                        Toast.makeText(getApplicationContext(), getString(R.string.label_failed_load), Toast.LENGTH_SHORT).show();
                     });
-                    // Send unsent reports immediately after the crash
-                    //FirebaseCrashlytics.getInstance().sendUnsentReports();
                 }
             }
         }).start();
     }
-
 
     public static class OutputCapture {
         private final OutputHandler handler;
@@ -601,7 +685,8 @@ public class MainActivity extends AppCompatActivity {
             handler.onOutput(message);
         }
 
-        public void flush() {}
+        public void flush() {
+        }
     }
 
     @FunctionalInterface
@@ -609,124 +694,164 @@ public class MainActivity extends AppCompatActivity {
         void onOutput(Object message);
     }
 
-    private boolean isValidJson(String message) {
-        try {
-            new JSONObject(message);
-            return true;
-        } catch (JSONException e1) {
-            try {
-                new JSONArray(message);
-                return true;
-            } catch (JSONException e2) {
-                return false;
-            }
-        }
-    }
-
-    private List<List<Object>> parseJsonToTable(String jsonString) {
-        List<List<Object>> tableData = new ArrayList<>();
-        try {
-            JSONArray jsonArray = new JSONArray(jsonString);
-            for (int i = 0; i < jsonArray.length(); i++) {
-                JSONObject jsonObject = jsonArray.getJSONObject(i);
-                List<Object> row = new ArrayList<>();
-                for (Iterator<String> keys = jsonObject.keys(); keys.hasNext(); ) {
-                    String key = keys.next();
-                    row.add(jsonObject.get(key));
-                }
-                tableData.add(row);
-            }
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
-        return tableData;
-    }
-
-    // Render the table in the TextView
-    private void renderTable(List<List<Object>> tableData) {
-        StringBuilder tableString = new StringBuilder();
-
-        // Add an empty line before appending the table
-        tableString.append("\n");
-
-        // Get the number of columns (header has same number of columns as data)
-        int numColumns = tableData.get(0).size();
-
-        // Calculate the maximum length for each column (including header and data rows)
-        int[] columnWidths = new int[numColumns];
-
-        // Calculate the max length for each column (header and data rows)
-        for (int i = 0; i < numColumns; i++) {
-            int maxLength = tableData.get(0).get(i).toString().length(); // Start with the header length
-            for (int j = 1; j < tableData.size(); j++) { // Iterate through the data rows
-                Object cell = tableData.get(j).get(i);
-                if (cell != null) {
-                    maxLength = Math.max(maxLength, cell.toString().length()); // Compare with data length
-                }
-            }
-            columnWidths[i] = maxLength; // Store the maximum length for each column
-        }
-
-        // Generate the separator line based on the column widths
-        StringBuilder separatorLine = new StringBuilder();
-        for (int i = 0; i < numColumns; i++) {
-            separatorLine.append("+");
-            separatorLine.append("-".repeat(columnWidths[i] + 2)); // Add 2 for padding around the cell
-        }
-        separatorLine.append("+\n");
-
-        // Append the header row with borders
-        tableString.append(separatorLine);
-        tableString.append("|");
-        for (int i = 0; i < numColumns; i++) {
-            String header = String.format(" %-"+(columnWidths[i])+"s ", tableData.get(0).get(i).toString());
-            tableString.append(header + "|");
-        }
-        tableString.append("\n");
-        tableString.append(separatorLine);
-
-        // Loop through each row and append to the table
-        for (int i = 1; i < tableData.size(); i++) { // Skip the header row
-            List<Object> row = tableData.get(i);
-            tableString.append("|");
-            for (int j = 0; j < numColumns; j++) {
-                // For each cell in the row, format it to fit the column width
-                String cell = String.format(" %-"+(columnWidths[j])+"s ", row.get(j).toString());
-                tableString.append(cell + "|");
-            }
-            tableString.append("\n");
-        }
-        tableString.append(separatorLine);
-
-        // Append the formatted table to the existing content in the TextView
-        runOnUiThread(() -> {
-            gateStatusResult.append(tableString.toString());
-        });
-    }
-
-
-    // Render HTML content in the TextView instead of WebView
     private void renderHtml(String htmlContent) {
-        // Use Html.fromHtml() to display HTML content in the TextView
-        runOnUiThread(() -> {
-            // Set the TextView to visible and display HTML content
-            gateStatusResult.setVisibility(View.VISIBLE);
-            gateStatusResult.setText(Html.fromHtml(htmlContent, Html.FROM_HTML_MODE_LEGACY)); // Render HTML in TextView
-        });
+        GateStatusParser.ParsedStatus parsed = GateStatusParser.parseHtmlStatus(htmlContent);
+
+        if (parsed.parsedSuccessfully) {
+            AutoTransition transition = new AutoTransition();
+            transition.setDuration(240);
+            TransitionManager.beginDelayedTransition(mainContentContainer, transition);
+
+            cardEmptyState.setVisibility(View.GONE);
+            containerResults.setVisibility(View.VISIBLE);
+
+            if (parsed.kottikulam != null) {
+                cardGateKottikulam.setVisibility(View.VISIBLE);
+                boolean animateKottikulam = lastKottikulamOpen != null && lastKottikulamOpen != parsed.kottikulam.isOpen;
+                applyGateCard(
+                        cardGateKottikulam,
+                        pillKottikulamState,
+                        dotKottikulamState,
+                        tvKottikulamBadge,
+                        tvKottikulamReason,
+                        rowKottikulamUpdated,
+                        tvKottikulamUpdated,
+                        barrierKottikulam,
+                        parsed.kottikulam,
+                        animateKottikulam
+                );
+                lastKottikulamOpen = parsed.kottikulam.isOpen;
+            } else {
+                cardGateKottikulam.setVisibility(View.GONE);
+            }
+
+            boolean animateIqbal = lastIqbalOpen != null && lastIqbalOpen != parsed.iqbal.isOpen;
+            boolean animateKushal = lastKushalOpen != null && lastKushalOpen != parsed.kushalnagar.isOpen;
+
+            applyGateCard(
+                    cardGateIqbal,
+                    pillIqbalState,
+                    dotIqbalState,
+                    tvIqbalBadge,
+                    tvIqbalReason,
+                    rowIqbalUpdated,
+                    tvIqbalUpdated,
+                    barrierIqbal,
+                    parsed.iqbal,
+                    animateIqbal
+            );
+            applyGateCard(
+                    cardGateKushal,
+                    pillKushalState,
+                    dotKushalState,
+                    tvKushalBadge,
+                    tvKushalReason,
+                    rowKushalUpdated,
+                    tvKushalUpdated,
+                    barrierKushal,
+                    parsed.kushalnagar,
+                    animateKushal
+            );
+
+            lastIqbalOpen = parsed.iqbal.isOpen;
+            lastKushalOpen = parsed.kushalnagar.isOpen;
+
+            if (parsed.hasUnknownTrain) {
+                cardUnknownWarning.setVisibility(View.VISIBLE);
+                tvUnknownWarning.setText(R.string.status_unknown_default);
+            } else {
+                cardUnknownWarning.setVisibility(View.GONE);
+            }
+
+            if (!parsed.disclaimer.isEmpty()) {
+                tvDisclaimer.setText(parsed.disclaimer);
+            } else {
+                tvDisclaimer.setText(R.string.status_disclaimer_default);
+            }
+
+            if (parsed.noTrainsWindow) {
+                cardNoTrains.setVisibility(View.VISIBLE);
+                sectionTrainsHeader.setVisibility(View.GONE);
+                rvTrains.setVisibility(View.GONE);
+                trainStatusAdapter.submitData(new ArrayList<>(), trainNumbers);
+            } else {
+                cardNoTrains.setVisibility(View.GONE);
+            }
+        } else if (!parsed.fallbackText.isEmpty()) {
+            cardFallbackMessage.setVisibility(View.VISIBLE);
+            CharSequence existing = gateStatusResult.getText();
+            if (existing == null || existing.length() == 0) {
+                gateStatusResult.setText(parsed.fallbackText);
+            } else {
+                gateStatusResult.append("\n" + parsed.fallbackText);
+            }
+        }
     }
 
-    // Get the ad size with screen width.
+    private void renderTrainRows(List<GateStatusParser.TrainRow> rows) {
+        if (rows == null || rows.isEmpty()) {
+            sectionTrainsHeader.setVisibility(View.GONE);
+            rvTrains.setVisibility(View.GONE);
+            return;
+        }
+        pendingTrainRows.clear();
+        pendingTrainRows.addAll(rows);
+
+        AutoTransition transition = new AutoTransition();
+        transition.setDuration(220);
+        TransitionManager.beginDelayedTransition(mainContentContainer, transition);
+
+        cardNoTrains.setVisibility(View.GONE);
+        sectionTrainsHeader.setVisibility(View.VISIBLE);
+        tvTrainCount.setText(String.valueOf(rows.size()));
+        rvTrains.setVisibility(View.VISIBLE);
+        trainStatusAdapter.submitData(pendingTrainRows, trainNumbers);
+    }
+
+    private void applyGateCard(
+            MaterialCardView card,
+            View pill,
+            View dot,
+            TextView badge,
+            TextView reason,
+            View updatedRow,
+            TextView updated,
+            RailwayGateBarrierView barrier,
+            GateStatusParser.GatePrediction prediction,
+            boolean animateBarrier
+    ) {
+        boolean isOpen = prediction.isOpen;
+        int strokeColor = ContextCompat.getColor(this, isOpen ? R.color.kze_open_stroke : R.color.kze_closed_stroke);
+        int fgColor = ContextCompat.getColor(this, isOpen ? R.color.kze_open_fg : R.color.kze_closed_fg);
+        int dotColor = ContextCompat.getColor(this, isOpen ? R.color.kze_open_signal : R.color.kze_closed_signal);
+
+        card.setStrokeColor(strokeColor);
+        pill.setBackgroundResource(isOpen ? R.drawable.bg_pill_open : R.drawable.bg_pill_closed);
+        ViewCompat.setBackgroundTintList(dot, ColorStateList.valueOf(dotColor));
+        badge.setText(isOpen ? R.string.status_predicted_open : R.string.status_predicted_closed);
+        badge.setTextColor(fgColor);
+
+        reason.setText(prediction.reason.isEmpty() ? "—" : prediction.reason);
+
+        if (prediction.statusAsOf.isEmpty()) {
+            updatedRow.setVisibility(View.GONE);
+        } else {
+            updatedRow.setVisibility(View.VISIBLE);
+            updated.setText(prediction.statusAsOf);
+        }
+
+        barrier.setGateState(isOpen, animateBarrier);
+    }
+
     public AdSize getAdSize() {
         DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
         int adWidthPixels = displayMetrics.widthPixels;
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            // For API 30 (Android 11) and above, use WindowMetrics
             WindowMetrics windowMetrics = this.getWindowManager().getCurrentWindowMetrics();
             adWidthPixels = windowMetrics.getBounds().width();
         } else {
-            // For devices below API 30, use DisplayMetrics
-            DisplayMetrics metrics = getResources().getDisplayMetrics();  // Renamed to avoid conflict
+            DisplayMetrics metrics = getResources().getDisplayMetrics();
             adWidthPixels = metrics.widthPixels;
         }
 
@@ -734,5 +859,4 @@ public class MainActivity extends AppCompatActivity {
         int adWidth = (int) (adWidthPixels / density);
         return AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, adWidth);
     }
-
 }

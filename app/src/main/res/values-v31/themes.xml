@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.KanhangadGate.NoActionBar" parent="Theme.KanhangadGate">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowSplashScreenBackground">@color/kze_primary_dark</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/avd_launch_train</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/kze_primary_dark</item>
+        <item name="android:windowSplashScreenAnimationDuration">900</item>
+    </style>
+</resources>

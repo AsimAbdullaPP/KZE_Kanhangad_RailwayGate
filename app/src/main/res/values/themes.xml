@@ -1,25 +1,57 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
     <style name="Theme.KanhangadGate" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
-        <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/purple_500</item>
-        <item name="colorPrimaryVariant">@color/purple_700</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/teal_200</item>
-        <item name="colorSecondaryVariant">@color/teal_700</item>
-        <item name="colorOnSecondary">@color/black</item>
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
-        <!-- Customize your theme here. -->
+        <item name="colorPrimary">@color/kze_primary</item>
+        <item name="colorPrimaryVariant">@color/kze_primary_dark</item>
+        <item name="colorOnPrimary">@color/kze_on_primary</item>
+        <item name="colorSecondary">@color/kze_secondary</item>
+        <item name="colorSecondaryVariant">@color/kze_primary_dark</item>
+        <item name="colorOnSecondary">@color/kze_on_secondary</item>
+        <item name="android:colorBackground">@color/kze_bg</item>
+        <item name="colorSurface">@color/kze_surface</item>
+        <item name="colorOnSurface">@color/kze_text_primary</item>
+        <item name="android:textColorPrimary">@color/kze_text_primary</item>
+        <item name="android:textColorSecondary">@color/kze_text_secondary</item>
+        <item name="android:statusBarColor">@color/kze_primary_dark</item>
+        <item name="android:navigationBarColor">@color/kze_ad_bg</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="23">false</item>
     </style>
 
-    <style name="Theme.KanhangadGate.NoActionBar">
+    <style name="Theme.KanhangadGate.NoActionBar" parent="Theme.KanhangadGate">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
     </style>
 
-    <style name="Theme.KanhangadGate.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
+    <style name="Theme.KanhangadGate.AppBarOverlay" parent="ThemeOverlay.MaterialComponents.Dark.ActionBar" />
 
-    <style name="Theme.KanhangadGate.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
+    <style name="Theme.KanhangadGate.PopupOverlay" parent="ThemeOverlay.AppCompat.DayNight" />
+
+    <style name="Widget.KZE.Card" parent="Widget.MaterialComponents.CardView">
+        <item name="cardBackgroundColor">@color/kze_surface</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/kze_surface_stroke</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <style name="Widget.KZE.Button.Primary" parent="Widget.MaterialComponents.Button">
+        <item name="backgroundTint">@color/kze_primary</item>
+        <item name="android:textColor">@color/kze_on_primary</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="iconTint">@color/kze_on_primary</item>
+    </style>
+
+    <style name="Widget.KZE.Button.Secondary" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="strokeColor">@color/kze_secondary</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="android:textColor">@color/kze_secondary</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="iconTint">@color/kze_secondary</item>
+    </style>
 </resources>

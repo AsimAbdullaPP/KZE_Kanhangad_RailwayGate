@@ -1,57 +1,61 @@
 package kanhangad_gate.asim.pp;
 
 import android.os.Bundle;
-import android.text.Html;
-import android.text.method.LinkMovementMethod;
-import android.widget.TextView;
+import android.util.Log;
+import android.view.MenuItem;
+
 import androidx.appcompat.app.AppCompatActivity;
+
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.MobileAds;
-import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
 import com.google.android.gms.ads.initialization.InitializationStatus;
-import android.util.Log;
+import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
 
 public class HelpActivity extends AppCompatActivity {
-    private AdView mAdView1;  // Declare the AdView
+    private AdView mAdView1;
     private AdView mAdView2;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_help);
 
-        TextView helpTextView = findViewById(R.id.tv_help);
-        helpTextView.setText(Html.fromHtml(getString(R.string.help_text), Html.FROM_HTML_MODE_LEGACY));
-        helpTextView.setMovementMethod(LinkMovementMethod.getInstance()); // Enable link clicking if any
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle(R.string.help_title);
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
-        // Initialize the Google Mobile Ads SDK on the main thread
         MobileAds.initialize(this, new OnInitializationCompleteListener() {
             @Override
             public void onInitializationComplete(InitializationStatus initializationStatus) {
-                // Initialization complete, you can load ads here
-                loadBannerAd();  // Load the banner ad once initialization is complete
+                loadBannerAd();
             }
         });
 
-        // Initialize AdView
-        mAdView1 = findViewById(R.id.adView); // Link to the AdView in the layout
+        mAdView1 = findViewById(R.id.adView);
         mAdView2 = findViewById(R.id.adView2);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-
-        // Load the banner ad if needed
         loadBannerAd();
     }
 
-    // Method to load the banner ad
     private void loadBannerAd() {
-        // Create an AdRequest
-        if (mAdView1 != null && mAdView2 != null) {  // Check if the AdView is not null
+        if (mAdView1 != null && mAdView2 != null) {
             AdRequest adRequest = new AdRequest.Builder().build();
-            mAdView1.loadAd(adRequest);  // Load the ad
+            mAdView1.loadAd(adRequest);
             mAdView2.loadAd(adRequest);
         } else {
             Log.e("AdView", "AdView is null. Make sure the view is initialized properly.");
