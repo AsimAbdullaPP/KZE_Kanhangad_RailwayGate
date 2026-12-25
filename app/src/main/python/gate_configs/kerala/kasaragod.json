@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "state": "Kerala",
+  "district": "Kasaragod",
+  "district_id": "kasaragod",
+  "anchor_fallback_code": "KZE",
+  "anchor_fallback_name": "KANHANGAD",
+  "corridor_stops_fallback": [
+    "CHANDERA",
+    "TRIKARPUR",
+    "PAYYANUR",
+    "CHARVATTUR",
+    "NILESHWAR",
+    "KANHANGAD",
+    "BEKAL FORT",
+    "KOTIKULAM",
+    "KALANAD HALT",
+    "KASARAGOD",
+    "KUMBLA",
+    "UPPALA"
+  ],
+  "corridors": [
+    {
+      "from": "Kanhangad-KZE",
+      "to": "Kasaragod-KGQ",
+      "order": "primary"
+    },
+    {
+      "from": "CAN",
+      "to": "KGQ",
+      "order": "secondary"
+    }
+  ],
+  "gates": [
+    {
+      "gate_id": "kl-kqk-lc01",
+      "name": "Kottikulam Gate",
+      "html_tag": "kottikulam",
+      "anchor_station_code": "KQK",
+      "anchor_station_name": "KOTIKULAM",
+      "anchor_name_pattern": "\\bKOT+IK+ULAM\\b",
+      "prev_station_code": "BFR",
+      "prev_name_pattern": "\\bBEKAL\\s+FORT\\b",
+      "next_station_code": "KGQ",
+      "next_name_pattern": "\\bKASARAGOD\\b",
+      "offset_km": 0.0,
+      "direction_from_anchor": "AT",
+      "close_before_min": 3,
+      "upcoming_close_min_live": 10,
+      "exit_upcoming_close_min_live": 1,
+      "close_after_min": 3,
+      "clear_buffer_km": 2.0,
+      "non_stop_close_km_live": 5.0,
+      "non_stop_close_km_stale": 10.0,
+      "order": 1
+    },
+    {
+      "gate_id": "kl-kze-iqbal",
+      "name": "Iqbal Gate",
+      "html_tag": "iqbal",
+      "anchor_station_code": "KZE",
+      "anchor_station_name": "KANHANGAD",
+      "anchor_name_pattern": "\\bKANHANGAD\\b",
+      "prev_station_code": "NLE",
+      "prev_name_pattern": "\\bNILESHWAR\\b",
+      "next_station_code": "BFR",
+      "next_name_pattern": "\\bBEKAL\\s+FORT\\b",
+      "offset_km": 1.0,
+      "direction_from_anchor": "TOWARD_NEXT",
+      "close_before_min": 3,
+      "upcoming_close_min_live": 10,
+      "exit_upcoming_close_min_live": 1,
+      "close_after_min": 5,
+      "clear_buffer_km": 1.0,
+      "non_stop_close_km_live": 5.0,
+      "non_stop_close_km_stale": 10.0,
+      "order": 2
+    },
+    {
+      "gate_id": "kl-kze-kushal",
+      "name": "Kushalnagar Gate",
+      "html_tag": "kushal",
+      "anchor_station_code": "KZE",
+      "anchor_station_name": "KANHANGAD",
+      "anchor_name_pattern": "\\bKANHANGAD\\b",
+      "prev_station_code": "NLE",
+      "prev_name_pattern": "\\bNILESHWAR\\b",
+      "next_station_code": "BFR",
+      "next_name_pattern": "\\bBEKAL\\s+FORT\\b",
+      "offset_km": 1.0,
+      "direction_from_anchor": "TOWARD_PREV",
+      "close_before_min": 3,
+      "upcoming_close_min_live": 10,
+      "exit_upcoming_close_min_live": 1,
+      "close_after_min": 5,
+      "clear_buffer_km": 1.0,
+      "non_stop_close_km_live": 5.0,
+      "non_stop_close_km_stale": 10.0,
+      "order": 3
+    }
+  ]
+}
